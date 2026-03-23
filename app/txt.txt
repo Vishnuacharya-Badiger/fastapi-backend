@@ -1,0 +1,105 @@
+database.py steps:
+
+1.import all the necessary stuff
+2.create a url to ur db
+3.create a engine using create_engine(), pass url of db #connects sqlalchemy to postgress
+4.create a session using sessionmaker, with autocommit, autoflush as false and bind as engine i.e, ref to create_engine.
+    #after connecting helps to talk to db.
+5. create Base class using declarativebase(), all our table models extend this class.
+
+
+Models.py steps:
+
+Step 1: The Setup File (database.py)
+
+This file is the engine room. It handles the raw connection to PostgreSQL, 
+creates the factory that makes temporary database sessions, and sets up the master registry.
+
+Python
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+# 1. The URL: The exact address and password for your database
+SQLALCHEMY_DATABASE_URL = "postgresql://postgres:password123@localhost/postgres"
+
+# 2. The Engine (The Cell Tower): The permanent connection line to PostgreSQL
+engine = create_engine(SQLALCHEMY_DATABASE_URL)
+
+# 3. The Factory (The Phone Maker): Creates temporary sessions for each user request
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# 4. The Base (The Master Clipboard): Keeps track of all your table blueprints
+class Base(DeclarativeBase):
+    pass
+In simple terms: This file does not create or save any data. 
+It just establishes the physical communication line (engine),
+ builds a machine to handle incoming traffic (SessionLocal),
+  and prepares a blank master list for your tables (Base).
+
+--------------------------------------------------------------------------
+
+Step 2: The Blueprint File (models.py)
+
+This file is where you design the exact layout of your run club tables using strict Python type hints.
+
+Python
+from sqlalchemy.orm import Mapped, mapped_column
+from .database import Base
+
+# 1. Inherit from Base: This attaches this specific blueprint to the master clipboard
+class Post(Base):
+    # 2. The Table Name: What the physical table will be called in pgAdmin
+    __tablename__ = "posts"
+
+    # 3. The Columns: Using strict type hints to prevent bugs and enforce rules
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column()
+    content: Mapped[str] = mapped_column()
+    published: Mapped[bool] = mapped_column(default=True)
+In simple terms: This is the architect's blueprint. By using Mapped[str] and Mapped[int], you are strictly enforcing that the database columns cannot be left empty (NOT NULL) and must contain the correct type of data before PostgreSQL even sees them.
+
+--------------------------------------------------------------------------------------------
+
+Step 3: The Phone Operator (database.py or main.py)
+
+This is the FastAPI dependency that safely manages traffic. 
+You can put this at the bottom of your database.py file to keep things organized.
+
+Python
+def get_db():
+    # 1. Dial the phone: We use the factory from Step 1 to create a new, temporary session
+    db = SessionLocal()
+    try:
+        # 2. Hand the phone to FastAPI: Pauses here while the route does its work
+        yield db
+    finally:
+        # 3. Hang up the phone: Safely closes the connection so the server doesn't crash
+        db.close()
+In simple terms: Every time a user requests data, this function picks up a new phone line,
+hands it to your FastAPI route to process the run data,
+and guarantees that the phone is safely hung up afterward,
+ even if the user's app crashes halfway through.
+
+------------------------------------------------------------------------------------------
+
+Step 4: The Startup File (main.py)
+
+This is the main entry point for your server. 
+We add one command here to physically build the tables when you start the app.
+
+Python
+from fastapi import FastAPI
+from . import models
+from .database import engine
+
+# 1. The Builder Command: Physically creates the tables in PostgreSQL
+models.Base.metadata.create_all(bind=engine)
+
+app = FastAPI()
+
+# ... your API routes go here ...
+In simple terms: When you start your FastAPI server,
+this command grabs the master clipboard from Step 1, 
+looks at the blueprints you designed in Step 2, 
+and asks PostgreSQL to physically build them. 
+If the posts table already exists, it safely skips this step.
