@@ -1,22 +1,32 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    #database_stuff
-    database_hostname:str
-    database_port:str
-    database_password:str
-    database_name:str
-    database_username:str
-    #JWT stuff
-    secret_key:str
-    algorithm:str
-    access_token_expire_minutes:int
+    # Database stuff
+    database_hostname: str
+    database_port: str
+    database_password: str
+    database_name: str
+    database_username: str
+    
+    # JWT stuff
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
 
-    class Config:
-        env_file = ".env"
+    refresh_token_duration: int
 
+    # Cloudinary stuff
+    cloud_name: str
+    api_key: str
+    api_secret: str
+
+    # NEW RELIC STUFF
+    new_relic_key: str
+    
+    model_config = SettingsConfigDict(env_file=".env")
 
 settings = Settings()
+
 
 
 #in this file we store/validate all or environment variables using pydantic,

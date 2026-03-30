@@ -1,8 +1,24 @@
 from fastapi import FastAPI
-from .routers import posts, users, auth, votes
+from .routers import posts, users, auth, votes, comments, follow
 from fastapi.middleware.cors import CORSMiddleware
 
-# models.Base.metadata.create_all(bind = engine)
+import cloudinary
+import cloudinary.uploader
+from .config import settings
+
+import os
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+
+cloudinary.config(
+    cloud_name = settings.cloud_name,
+    api_key = settings.api_key,
+    api_secret = settings.api_secret
+)
+
 
 origin = ["*"]
 
@@ -10,7 +26,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin = origin,      #only allows requests from these domains
+    allow_origins = origin,      #only allows requests from these domains
     allow_credentials = ["*"],  #only allows requests with these credentials
     allow_methods = ["*"],      #only allows requests with these methods(get, post, put, delete etc..)
     allow_headers = ["*"]       #only allows requests with these headers
@@ -22,6 +38,8 @@ app.include_router(posts.router)
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(votes.router)
+app.include_router(comments.router)
+app.include_router(follow.router)
 
 @app.get("/")
 async def read_root():
